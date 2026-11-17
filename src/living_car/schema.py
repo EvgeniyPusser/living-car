@@ -87,6 +87,7 @@ class Experiment:
     mode: str = "Adaptive"
     owner: Owner = field(default_factory=Owner)
     genome: Genome = field(default_factory=Genome)
+    control_scale: float | None = None
 
     def __post_init__(self):
         if self.scenario not in SCENARIOS:
@@ -99,3 +100,5 @@ class Experiment:
             raise ValueError("Resource budgets must be finite and nonnegative.")
         if self.mode not in ("Comfort", "Protection", "Adaptive", "Energy Saving", "Experimental"):
             raise ValueError("Unknown brain mode.")
+        if self.control_scale is not None and (not math.isfinite(self.control_scale) or not 0 <= self.control_scale <= 1):
+            raise ValueError("Learned control scale must be finite and within [0, 1].")

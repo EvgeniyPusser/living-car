@@ -80,6 +80,7 @@ def simulate(config: Experiment, adaptive: bool, progress: Callable[[float], Non
     stiffness = m.jnt_stiffness[body.panel_joints].copy()
     min_clearance = float("inf")
     contact_impulse = 0.
+    acceleration_sq_integral = 0.
 
     def sample(force, acceleration, energy, reason):
         # Store actual simulated transforms, not separately scripted deformation animations.
@@ -130,6 +131,7 @@ def simulate(config: Experiment, adaptive: bool, progress: Callable[[float], Non
                 panel_forces[body.panel_geoms.index(other)] += value
         contact_impulse += force * config.dt
         acceleration = float(np.linalg.norm((d.qvel[:2] - old_vel[:2]) / config.dt) / 9.80665)
+        acceleration_sq_integral += acceleration ** 2 * config.dt
         peak_force, peak_g = max(peak_force, force), max(peak_g, acceleration)
         min_clearance = min(min_clearance, float(panel_clearances(body).min()))
 
@@ -196,6 +198,7 @@ def simulate(config: Experiment, adaptive: bool, progress: Callable[[float], Non
     metrics = {
         "peak_contact_force_n": peak_force, "contact_impulse_ns": contact_impulse,
         "peak_passenger_acceleration_g": peak_g, "max_protected_intrusion_m": peak_intrusion,
+        "rms_passenger_acceleration_g": float(np.sqrt(acceleration_sq_integral / (steps * config.dt))),
         "mean_residual_damage": float(damage.mean()), "max_damage": max_damage,
         "max_permanent_panel_deformation_m": float(plastic.max()),
         "front_crush_permanent_m": crush_plastic["front_crush"],

@@ -27,6 +27,8 @@ def decide(body: Body, config: Experiment, adaptive: bool, energy_remaining: flo
         # A measured lateral-velocity damper, same on both architectures (in simulation.py).
         threatened &= distances < config.genome.sensor_range
     gain = {"Comfort": .75, "Protection": 1., "Adaptive": .9, "Energy Saving": .45, "Experimental": 1.}[config.mode]
+    if config.control_scale is not None:
+        gain = config.control_scale
     # Physical protected-cell clearance caps each command regardless of brain mode.
     cap = min(config.genome.max_retraction, .12, .8 * config.genome.yield_displacement)
     if not frontal:
